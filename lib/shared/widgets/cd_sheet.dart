@@ -251,16 +251,27 @@ Future<void> showCouponSheet(BuildContext context) {
 }
 
 /// Hoja `#sh-rate`: calificar el pedido (`openRate(code)`).
-Future<void> showRatingSheet(BuildContext context, Order order) {
+Future<void> showRatingSheet(
+  BuildContext context,
+  Order order, {
+  void Function(Order order)? onRated,
+}) {
   return showCdSheet<void>(
     context,
-    builder: (ctx) => _RatingSheetContent(order: order),
+    builder: (ctx) => _RatingSheetContent(
+      order: order,
+      onRated: onRated,
+    ),
   );
 }
 
 class _RatingSheetContent extends StatefulWidget {
-  const _RatingSheetContent({required this.order});
+  const _RatingSheetContent({
+    required this.order,
+    this.onRated,
+  });
   final Order order;
+  final void Function(Order order)? onRated;
 
   @override
   State<_RatingSheetContent> createState() => _RatingSheetContentState();
@@ -408,6 +419,11 @@ class _RatingSheetContentState extends State<_RatingSheetContent> {
         CdPressable(
           onTap: _stars > 0
               ? () {
+                  final ratedOrder = widget.order.copyWith(
+                    rating: _stars,
+                    ratingTags: List<String>.from(_selectedTags),
+                    status: OrderStatus.done,
+                  );
                   context.read<OrdersBloc>().add(
                         OrderRated(
                           code: widget.order.code,
@@ -421,6 +437,7 @@ class _RatingSheetContentState extends State<_RatingSheetContent> {
                             ? '¡Gracias! Se lo contamos a la parrilla.'
                             : 'Gracias, lo tomamos en cuenta.',
                       );
+                  widget.onRated?.call(ratedOrder);
                 }
               : null,
           scale: 0.98,

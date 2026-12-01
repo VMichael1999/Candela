@@ -245,16 +245,34 @@ class _TrackPageState extends State<TrackPage>
                             flex: 10,
                             child: CdButton(
                               label: 'Calificar',
+                              icon: 'i-star',
                               soft: true,
-                              onTap: () => showRatingSheet(context, order),
+                              onTap: () => showRatingSheet(
+                                context,
+                                order,
+                                onRated: (ratedOrder) {
+                                  if (context.mounted) {
+                                    context.read<OrdersBloc>().add(
+                                          OrderSelectedForDetail(order.code),
+                                        );
+                                    context.go('/order/${order.code}');
+                                  }
+                                },
+                              ),
                             ),
                           ),
                           const SizedBox(width: 10),
                           Expanded(
                             flex: 12,
                             child: CdButton(
-                              label: 'Ver mi pedido',
-                              onTap: () => context.go('/orders'),
+                              label: 'Ver detalle',
+                              icon: 'i-ticket',
+                              onTap: () {
+                                context.read<OrdersBloc>().add(
+                                      OrderSelectedForDetail(order.code),
+                                    );
+                                context.go('/order/${order.code}');
+                              },
                             ),
                           ),
                         ],

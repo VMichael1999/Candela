@@ -89,7 +89,21 @@ class _OrderDetailPageState extends State<OrderDetailPage>
                     bottom: false,
                     child: Column(
                       children: [
-                        const CdNavBar(title: 'Detalle del pedido'),
+                        CdNavBar(
+                          title: 'Detalle del pedido',
+                          onBack: () {
+                            if (context.canPop()) {
+                              context.pop();
+                            } else {
+                              context.go('/home');
+                            }
+                          },
+                          trailing: CdRoundButton(
+                            icon: 'i-home',
+                            semanticLabel: 'Ir al inicio',
+                            onTap: () => context.go('/home'),
+                          ),
+                        ),
                         Expanded(
                           child: SingleChildScrollView(
                             physics: const BouncingScrollPhysics(),
@@ -176,6 +190,49 @@ class _OrderDetailPageState extends State<OrderDetailPage>
                                           cd.ink2,
                                         ),
                                       ),
+                                      if (order.rating != null) ...[
+                                        const SizedBox(height: 10),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 12,
+                                            vertical: 7,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: cd.soft,
+                                            borderRadius:
+                                                BorderRadius.circular(12),
+                                            border: Border.all(color: cd.line),
+                                          ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              for (var i = 1; i <= 5; i++)
+                                                Padding(
+                                                  padding:
+                                                      const EdgeInsets.only(
+                                                    right: 3,
+                                                  ),
+                                                  child: CdIcon(
+                                                    'i-star',
+                                                    size: 13,
+                                                    color: i <= order.rating!
+                                                        ? cd.acc
+                                                        : cd.line,
+                                                  ),
+                                                ),
+                                              const SizedBox(width: 7),
+                                              Text(
+                                                'Calificaste con ${order.rating} estrella${order.rating! > 1 ? 's' : ''}',
+                                                style: cd.style(
+                                                  12,
+                                                  FontWeight.w600,
+                                                  cd.ink,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
                                       // .tl
                                       Container(
                                         margin: const EdgeInsets.only(top: 16),
@@ -381,23 +438,23 @@ class _OrderDetailPageState extends State<OrderDetailPage>
                         : Row(
                             children: [
                               Expanded(
-                                flex: 10,
-                                child: CdButton(
-                                  label: order.rating != null
-                                      ? 'Calificado'
-                                      : 'Calificar',
-                                  icon: 'i-star',
-                                  soft: true,
-                                  onTap: () {
-                                    if (order.rating != null) {
-                                      context.read<ToastCubit>().show(
-                                            'Ya calificaste este pedido.',
-                                          );
-                                    } else {
-                                      showRatingSheet(context, order);
-                                    }
-                                  },
-                                ),
+                                flex: 11,
+                                child: order.rating != null
+                                    ? CdButton(
+                                        label: 'Ir al inicio',
+                                        icon: 'i-home',
+                                        soft: true,
+                                        onTap: () => context.go('/home'),
+                                      )
+                                    : CdButton(
+                                        label: 'Calificar',
+                                        icon: 'i-star',
+                                        soft: true,
+                                        onTap: () => showRatingSheet(
+                                          context,
+                                          order,
+                                        ),
+                                      ),
                               ),
                               const SizedBox(width: 10),
                               Expanded(

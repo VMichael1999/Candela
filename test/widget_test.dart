@@ -289,5 +289,77 @@ void main() {
       getIt<LiveOrderBloc>().add(const LiveOrderSkipped());
       await tester.pump(const Duration(milliseconds: 100));
     });
+
+    testWidgets(
+        'Calificar desde seguimiento navega al detalle del pedido y permite volver al inicio',
+        (tester) async {
+      setupCandelaDependencies(skeletonDuration: Duration.zero);
+      const testOrder = Order(
+        code: 'CD-8888',
+        lines: [
+          CartLine(
+            productId: 'doble',
+            sizeId: 'd',
+            extraIds: ['tocino'],
+            quantity: 1,
+          ),
+        ],
+        total: 48.8,
+        status: OrderStatus.live,
+        whenText: 'hace un momento',
+        eta: '8:40 p. m.',
+      );
+      getIt<OrdersBloc>().add(const OrderCreated(testOrder));
+      getIt<LiveOrderBloc>().add(const LiveOrderStarted(testOrder));
+
+      await tester.pumpWidget(
+        const CandelaApp(
+          initialRoute: '/track',
+          splashAutoNavigate: false,
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 500));
+
+      // Avanzar a etapa 4 (Entregado)
+      await tester.tap(find.text('Saltar ⏩'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.text('Calificar'), findsOneWidget);
+      expect(find.text('Ver detalle'), findsOneWidget);
+
+      // Abrir hoja de calificación
+      await tester.tap(find.text('Calificar'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.text('¿Cómo estuvo tu pedido?'), findsOneWidget);
+
+      // Seleccionar 5 estrellas
+      final star5 = find.bySemanticsLabel('5 estrellas');
+      await tester.tap(star5);
+      await tester.pump(const Duration(milliseconds: 200));
+
+      // Enviar calificación
+      await tester.tap(find.text('Enviar calificación'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+
+      // Debe redirigir al detalle del pedido
+      expect(find.text('Detalle del pedido'), findsOneWidget);
+      expect(find.text('Pedido CD-8888'), findsOneWidget);
+      expect(find.text('Ir al inicio'), findsOneWidget);
+
+      // Ir al inicio
+      await tester.tap(find.text('Ir al inicio'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+
+      expect(find.text('Todas'), findsOneWidget);
+      expect(find.text('Entregar en'), findsOneWidget);
+
+      // Esperar a que el temporizador del Toast termine
+      await tester.pump(const Duration(seconds: 3));
+    });
   });
 }
